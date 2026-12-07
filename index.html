@@ -67,6 +67,11 @@
     <!-- Notification Toast -->
     <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+    <!-- Botão Flutuante Voltar ao Topo (Todas as Abas) -->
+    <button id="back-to-top-btn" onclick="window.scrollToTop()" title="Voltar ao topo" class="no-print fixed bottom-6 right-6 z-40 hidden w-11 h-11 rounded-full bg-brand-600 hover:bg-brand-500 text-white shadow-lg hover:shadow-xl flex items-center justify-center transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-brand-500/30">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
     <!-- Confirmation Modal -->
     <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 max-w-md w-full p-6 space-y-4">
@@ -210,7 +215,7 @@
         </aside>
 
         <!-- Main Content Area -->
-        <main class="flex-1 p-4 md:p-8 overflow-y-auto max-w-7xl mx-auto w-full">
+        <main id="main-content" class="flex-1 p-4 md:p-8 overflow-y-auto max-w-7xl mx-auto w-full">
             
             <!-- SECTION 1: DASHBOARD -->
             <section id="tab-dashboard" class="tab-content space-y-6">
@@ -988,6 +993,41 @@
         const SUPABASE_ANON_KEY = 'sb_publishable_ZVduRjb5fWD1PDU3DUW-Pg_Jepf8cVn';
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+        // Controle do Botão Voltar ao Topo
+        window.scrollToTop = function() {
+            const mainEl = document.getElementById('main-content');
+            if (mainEl) {
+                mainEl.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        function updateBackToTopVisibility() {
+            const btn = document.getElementById('back-to-top-btn');
+            const appScreen = document.getElementById('app-screen');
+            if (!btn || !appScreen || appScreen.classList.contains('hidden')) {
+                if (btn) btn.classList.add('hidden');
+                return;
+            }
+            const mainEl = document.getElementById('main-content');
+            const mainScroll = mainEl ? mainEl.scrollTop : 0;
+            const winScroll = window.scrollY || document.documentElement.scrollTop || 0;
+
+            if (mainScroll > 200 || winScroll > 200) {
+                btn.classList.remove('hidden');
+            } else {
+                btn.classList.add('hidden');
+            }
+        }
+
+        function initBackToTop() {
+            const mainEl = document.getElementById('main-content');
+            if (mainEl) {
+                mainEl.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
+            }
+            window.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
+        }
+
         // Alterna a exibição entre a Tela de Login e a Aplicação
         function showScreen(screen) {
             const authScreen = document.getElementById('auth-screen');
@@ -999,6 +1039,8 @@
             } else {
                 appScreen.classList.add('hidden');
                 authScreen.classList.remove('hidden');
+                const btn = document.getElementById('back-to-top-btn');
+                if (btn) btn.classList.add('hidden');
             }
         }
 
@@ -1322,6 +1364,12 @@
                 targetNav.classList.add('bg-brand-600', 'text-white');
                 targetNav.classList.remove('hover:bg-slate-800');
             }
+
+            // Reseta o scroll para o topo ao trocar de aba
+            const mainEl = document.getElementById('main-content');
+            if (mainEl) mainEl.scrollTop = 0;
+            window.scrollTo(0, 0);
+            updateBackToTopVisibility();
 
             if (tabId === 'dashboard') window.renderDashboard();
             if (tabId === 'secretarias') renderSecretariasTable();
@@ -3561,6 +3609,7 @@
 
         async function initApp() {
             initTheme();
+            initBackToTop();
             if (typeof window.addObjectRow === 'function') {
                 window.addObjectRow();
             }
@@ -3581,3 +3630,4 @@
     </script>
 </body>
 </html>
+```[cite: 1]
